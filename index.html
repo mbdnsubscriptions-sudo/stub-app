@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Stub Babe</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(#ffe4ef, #fff);
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #d63384;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 15px;
+      margin-bottom: 15px;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      margin-top: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .claim {
+      background: #ff4d88;
+      color: white;
+    }
+
+    .undo {
+      background: #eee;
+    }
+
+    .disabled {
+      opacity: 0.5;
+    }
+  </style>
+
+</head>
+
+<body>
+
+<h1>💖 Stub Babe</h1>
+
+<div id="app"></div>
+
+<script>
+let stubs = [
+  { name: "🍔 High Cal Meal", limit: 2, used: 0 },
+  { name: "🍰 Sweet Treat", limit: 2, used: 0 },
+  { name: "🥤 Cheat Drink", limit: 1, used: 0 }
+];
+
+function save() {
+  localStorage.setItem("stubs", JSON.stringify(stubs));
+}
+
+function load() {
+  const data = localStorage.getItem("stubs");
+  if (data) stubs = JSON.parse(data);
+}
+
+function render() {
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+
+  stubs.forEach((stub, i) => {
+    const div = document.createElement("div");
+    div.className = "card";
+
+    const remaining = stub.limit - stub.used;
+
+    div.innerHTML = `
+      <h3>${stub.name}</h3>
+      <p>${stub.used} / ${stub.limit} used</p>
+
+      <button class="claim ${remaining<=0?'disabled':''}" onclick="claim(${i})">
+        ${remaining<=0 ? "No stubs left" : "Claim"}
+      </button>
+
+      <button class="undo" onclick="undo(${i})">
+        Undo
+      </button>
+    `;
+
+    app.appendChild(div);
+  });
+}
+
+function claim(i) {
+  if (stubs[i].used < stubs[i].limit) {
+    stubs[i].used++;
+    save();
+    render();
+  }
+}
+
+function undo(i) {
+  if (stubs[i].used > 0) {
+    stubs[i].used--;
+    save();
+    render();
+  }
+}
+
+load();
+render();
+</script>
+
+</body>
+</html>
